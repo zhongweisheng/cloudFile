@@ -1,0 +1,176 @@
+# 开发环境配置
+spring:
+  # 数据源配置
+  datasource:
+    driver-class-name: org.postgresql.Driver
+#    url: jdbc:postgresql://localhost:5432/cloud_db?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai
+#    username: postgres
+#    password: 123456
+    url: jdbc:postgresql://111.231.32.14:5435/crm_dev0106?charset=utf8&allowMultiQueries=true
+    username: postgres
+    password: kHhiYkNIwBVoF
+    type: com.zaxxer.hikari.HikariDataSource
+    hikari:
+      # 连接池配置
+      pool-name: HikariCP
+      minimum-idle: 5
+      maximum-pool-size: 20
+      idle-timeout: 30000
+      connection-timeout: 30000
+      max-lifetime: 1800000
+      connection-test-query: SELECT 1
+      auto-commit: true
+      # 连接属性
+      data-source-properties:
+        cachePrepStmts: true
+        prepStmtCacheSize: 250
+        prepStmtCacheSqlLimit: 2048
+        useServerPrepStmts: true
+        useLocalSessionState: true
+        rewriteBatchedStatements: true
+        cacheResultSetMetadata: true
+        cacheServerConfiguration: true
+        elideSetAutoCommits: true
+        maintainTimeStats: false
+  sql:
+    init:
+      mode: never  # 可选值：always, embedded, never
+  # JPA 配置（可选）
+  jpa:
+    database: postgresql
+    show-sql: true
+    properties:
+      hibernate:
+        ddl-auto: none
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+        use_sql_comments: true
+        jdbc:
+          batch_size: 20
+        order_inserts: true
+        order_updates: true
+
+  # MyBatis 配置
+  mybatis-plus:
+    # 配置文件位置
+    mapper-locations: classpath*:/mapper/**/*.xml
+    # 实体扫描包路径
+    type-aliases-package: com.example.entity
+    # 全局配置
+    global-config:
+      db-config:
+        # 主键类型 AUTO:"数据库ID自增", INPUT:"用户输入ID", ID_WORKER:"全局唯一ID (数字类型唯一ID)", UUID:"全局唯一ID UUID";
+        id-type: auto
+        # 字段策略 IGNORED:"忽略判断", NOT_NULL:"非 NULL 判断"), NOT_EMPTY:"非空判断"
+        insert-strategy: not_null
+        update-strategy: not_null
+        # 逻辑删除配置
+        logic-delete-field: deleted_flag  # 逻辑删除字段名
+        logic-delete-value: 1  # 逻辑已删除值
+        logic-not-delete-value: 0  # 逻辑未删除值
+        # 表名前缀
+        table-prefix: t_
+      # 数据库大写下划线转换
+      capital-mode: true
+      # 是否控制台 print mybatis-plus 的 LOGO
+      banner: true
+    # 配置打印完整sql（包含参数）和格式化sql
+    configuration:
+      log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+      map-underscore-to-camel-case: true
+      cache-enabled: true
+      lazy-loading-enabled: true
+      aggressive-lazy-loading: false
+      multiple-result-sets-enabled: true
+      use-column-label: true
+      use-generated-keys: true
+      auto-mapping-behavior: partial
+      default-fetch-size: 100
+      default-statement-timeout: 30
+      call-setters-on-nulls: true
+      local-cache-scope: session
+      jdbc-type-for-null: null
+      lazy-load-trigger-methods: equals,clone,hashCode,toString
+
+# MyBatis-Plus 配置
+mybatis-plus:
+  # 分页插件配置
+  pagehelper:
+    helper-dialect: postgresql
+    reasonable: true
+    support-methods-arguments: true
+    params: count=countSql
+
+# 日志配置
+logging:
+  level:
+    com.example: debug
+    com.example.mapper: debug
+    org.springframework: info
+  file:
+    name: logs/cloud-file-dev.log
+    max-size: 10MB
+    max-history: 30
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{50} - %msg%n"
+
+# 自定义配置
+app:
+  # 文件上传配置
+  file:
+    upload:
+      path: ${user.home}/uploads/cloud-file
+      max-size: 104857600  # 100MB
+      allowed-extensions: .jpg,.jpeg,.png,.gif,.bmp,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip,.rar
+      # 访问路径前缀
+      access-prefix: /files/**
+    # 临时文件保存时间（小时）
+    temp-file-keep-hours: 24
+
+  # 安全配置
+  security:
+    jwt:
+      secret: cloud-file-secret-key-2024
+      expiration: 86400000  # 24小时
+      header: Authorization
+      token-prefix: "Bearer "
+      whitelist:
+        - /api/auth/login
+        - /api/auth/register
+        - /api/files/**
+        - /swagger-ui/**
+        - /swagger-resources/**
+        - /v3/api-docs/**
+        - /webjars/**
+
+  # 缓存配置
+  cache:
+    redis:
+      enabled: false  # 开发环境默认关闭Redis
+      host: localhost
+      port: 6379
+      password:
+      database: 0
+      timeout: 5000
+    local:
+      expire-time: 300  # 本地缓存过期时间（秒）
+      max-size: 1000
+
+  # 系统配置
+  system:
+    version: 1.0.0
+    name: 云文件管理系统
+    copyright: © 2024 公司名称
+
+# Swagger 配置
+swagger:
+  enabled: true
+  title: 云文件管理 API
+  description: 云文件管理系统接口文档
+  version: 1.0.0
+  base-package: com.example.controller
+  contact:
+    name: 技术支持
+    email: support@example.com
+    url: https://example.com

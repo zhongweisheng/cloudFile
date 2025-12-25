@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.mapper.KnowledgeBasePrimaryMapper">
+
+    <sql id="Base_Column_List">
+        id, org_id, file_name, cloud_file_id, source_from_api_key, source_from,
+        is_folder, file_type, parent_id, file_digest, refer_cnt, logic_identity,
+        version, latest, relative_path, absolute_path, department_id,
+        create_user_id, create_time, deleted_flag, update_user_id, update_time
+    </sql>
+
+    <!-- 分页查询 -->
+    <select id="selectPageWithCondition" resultType="com.example.entity.KnowledgeBasePrimary">
+        SELECT <include refid="Base_Column_List"/>
+        FROM t_knowledge_base_primary
+        WHERE org_id = #{orgId}
+        AND deleted_flag = #{deletedFlag}
+        <if test="keyword != null and keyword != ''">
+            AND (
+            file_name LIKE CONCAT('%', #{keyword}, '%')
+            OR source_from LIKE CONCAT('%', #{keyword}, '%')
+            )
+        </if>
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 版本历史查询 -->
+    <select id="selectVersionHistory" resultType="com.example.entity.KnowledgeBasePrimary">
+        SELECT <include refid="Base_Column_List"/>
+        FROM t_knowledge_base_primary
+        WHERE logic_identity = #{logicIdentity}
+        ORDER BY version DESC
+    </select>
+
+    <!-- 统计文件夹内文件数量 -->
+    <select id="countFilesInFolder" resultType="java.lang.Long">
+        SELECT COUNT(*)
+        FROM t_knowledge_base_primary
+        WHERE parent_id = #{parentId}
+          AND deleted_flag = #{deletedFlag}
+    </select>
+
+    <!-- 根据文件摘要查找 -->
+    <select id="findByFileDigest" resultType="com.example.entity.KnowledgeBasePrimary">
+        SELECT <include refid="Base_Column_List"/>
+        FROM t_knowledge_base_primary
+        WHERE file_digest = #{fileDigest}
+        AND org_id = #{orgId}
+        AND deleted_flag = 0
+        LIMIT 1
+    </select>
+</mapper>
